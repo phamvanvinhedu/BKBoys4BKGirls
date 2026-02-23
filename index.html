@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Lời cảm ơn ngẫu nhiên</title>
+  <style>
+    :root{
+      --glass: rgba(255,255,255,.22);
+      --border: rgba(255,255,255,.35);
+    }
+    *{ box-sizing:border-box; }
+    html, body{ height:100%; }
+    body{
+      margin:0;
+      overflow:hidden;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:#fff;
+      /* Hồng nhạt pastel */
+      background: linear-gradient(135deg, #fbc2eb, #a6c1ee);
+    }
+
+    canvas{
+      position:fixed; inset:0;
+      width:100%; height:100%;
+      display:block;
+      pointer-events:none;
+    }
+
+    .wrap{
+      position:relative;
+      z-index:5;
+      min-height:100%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+    }
+    .card{
+      width:min(900px, 100%);
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 28px 24px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 18px 55px rgba(0,0,0,.22);
+      text-align:center;
+    }
+    h1{
+      margin:0 0 14px;
+      font-size: clamp(22px, 3.2vw, 34px);
+      letter-spacing:.2px;
+      text-shadow: 0 2px 12px rgba(0,0,0,.25);
+    }
+    #msg{
+      margin: 0 auto;
+      font-size: clamp(18px, 2.3vw, 24px);
+      line-height: 1.6;
+      font-weight: 650;
+      padding: 10px 10px 0;
+      text-shadow: 0 2px 14px rgba(0,0,0,.28);
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fireworks"></canvas>
+  <canvas id="snow"></canvas>
+
+  <div class="wrap">
+    <div class="card">
+      <h1>✨ Lời cảm ơn From BK-Boys 2 BK-Girls ✨</h1>
+      <div id="msg">Đang tạo lời cảm ơn...</div>
+    </div>
+  </div>
+
+  <script>
+    // ====== 20 lời cảm ơn (thay A1..A20) ======
+    const THANKS = [
+      "Anh trai Bách khoa đẹp trai xin gửi lời cảm ơn chân thành nhất đến các Em gái Bách khoa xinh đẹp vì món quà đầy ý nghĩa cùng những lời chúc tốt đẹp đã dành tặng. Món quà không chỉ mang giá trị vật chất mà còn chứa đựng sự quan tâm và tình cảm ấm áp. Anh thực sự xúc động khi nhận được sự yêu thương ấy. Những lời chúc của các em như nguồn động lực giúp anh thêm tự tin, thêm quyết tâm trên hành trình học tập và phát triển bản thân. Anh trân trọng từng khoảnh khắc và hy vọng rằng niềm vui này sẽ được nhân lên nhiều lần để gửi lại các em. Chúc các em luôn xinh đẹp, học tập thật tốt và đạt được mọi điều mong muốn.",
+      "Anh trai Bách khoa đẹp trai vô cùng cảm kích trước tình cảm mà các Em gái Bách khoa xinh đẹp đã dành tặng qua món quà cùng những lời chúc ngọt ngào. Điều làm anh hạnh phúc nhất chính là sự chân thành và tinh tế của các em. Những lời động viên ấy tiếp thêm cho anh sức mạnh để nỗ lực hơn mỗi ngày. Anh thật sự biết ơn vì được đồng hành cùng những người em thông minh, dễ thương và đầy nhiệt huyết như vậy. Mong rằng các em luôn giữ được nụ cười rạng rỡ, tinh thần lạc quan và đạt được nhiều thành công phía trước.",
+      "Anh trai Bách khoa đẹp trai xin gửi lời cảm ơn sâu sắc đến các Em gái Bách khoa xinh đẹp vì món quà bất ngờ và đầy yêu thương. Khi nhận được, anh cảm thấy vô cùng ấm áp và may mắn. Từng lời chúc như ánh sáng nhỏ nhưng đủ làm cả ngày trở nên tươi đẹp hơn. Anh hy vọng rằng những điều tốt lành nhất cũng sẽ đến với các em. Chúc các em luôn mạnh khỏe, tự tin, học tập xuất sắc và luôn giữ được vẻ đẹp rạng ngời cả bên trong lẫn bên ngoài.",
+      "Anh trai Bách khoa đẹp trai thật sự trân trọng món quà và những lời chúc tốt đẹp mà các Em gái Bách khoa xinh đẹp đã dành tặng. Đó là nguồn động viên to lớn giúp anh thêm vững vàng và quyết tâm. Anh cảm nhận rõ sự quan tâm chân thành từ các em và xem đó là điều quý giá nhất. Mong rằng tình cảm này sẽ luôn được giữ gìn và phát triển. Chúc các em luôn xinh đẹp, thành công và gặp nhiều may mắn trong mọi hành trình.",
+      "Anh trai Bách khoa đẹp trai xin chân thành cảm ơn các Em gái Bách khoa xinh đẹp vì món quà ý nghĩa cùng những lời chúc đầy yêu thương. Sự quan tâm ấy khiến anh cảm thấy được tiếp thêm động lực để cố gắng nhiều hơn. Anh hy vọng rằng những niềm vui hôm nay sẽ là khởi đầu cho nhiều kỷ niệm đẹp trong tương lai. Chúc các em luôn rạng rỡ, tự tin và đạt được những ước mơ của mình.",
+      "Anh trai Bách khoa đẹp trai vô cùng biết ơn các Em gái Bách khoa xinh đẹp đã dành thời gian và tình cảm để chuẩn bị món quà đặc biệt này. Những lời chúc của các em thực sự làm anh cảm động. Anh mong rằng chúng ta sẽ luôn giữ được sự gắn kết và chia sẻ nhiều niềm vui hơn nữa. Chúc các em luôn tràn đầy năng lượng tích cực và thành công trên con đường phía trước.",
+      "Anh trai Bách khoa đẹp trai xin gửi lời cảm ơn chân thành đến các Em gái Bách khoa xinh đẹp vì món quà cùng những lời chúc đầy ý nghĩa. Sự quan tâm của các em là điều khiến anh cảm thấy hạnh phúc và tự hào. Anh hy vọng rằng mỗi ngày của các em đều ngập tràn niềm vui và tiếng cười, để mọi cố gắng đều được đền đáp xứng đáng và mọi dự định đều thuận lợi.",
+      "Anh trai Bách khoa đẹp trai thật sự trân quý tình cảm mà các Em gái Bách khoa xinh đẹp đã dành tặng. Món quà và những lời chúc ấy như một nguồn động lực lớn lao giúp anh tiếp tục cố gắng, sống tích cực và làm tốt hơn mỗi ngày. Chúc các em luôn tự tin, tỏa sáng theo cách của riêng mình và luôn gặp những điều tử tế trên hành trình phía trước.",
+      "Anh trai Bách khoa đẹp trai cảm ơn các Em gái Bách khoa xinh đẹp vì sự chu đáo và yêu thương. Những lời chúc chân thành ấy khiến anh cảm thấy ấm lòng và có thêm quyết tâm để hoàn thiện bản thân. Chúc các em luôn mạnh khỏe, học tập thật tốt, tâm luôn an yên và ngày nào cũng có lý do để mỉm cười.",
+      "Anh trai Bách khoa đẹp trai xin bày tỏ lòng biết ơn sâu sắc đến các Em gái Bách khoa xinh đẹp. Món quà và lời chúc của các em là nguồn cảm hứng đáng quý, nhắc anh trân trọng những điều giản dị nhưng chân thành. Chúc các em luôn rạng rỡ, gặp nhiều may mắn và sớm chạm tới những mục tiêu mình theo đuổi.",
+      "Anh trai Bách khoa đẹp trai vô cùng trân trọng sự quan tâm của các Em gái Bách khoa xinh đẹp. Món quà đầy ý nghĩa và những lời chúc tốt đẹp đã khiến anh thật sự xúc động. Chúc các em luôn xinh đẹp, giỏi giang, vững vàng trước thử thách và luôn có những người thương yêu bên cạnh.",
+      "Anh trai Bách khoa đẹp trai cảm thấy thật may mắn khi nhận được tình cảm từ các Em gái Bách khoa xinh đẹp. Những lời chúc của các em tiếp thêm cho anh niềm tin, để mỗi ngày đều cố gắng hơn một chút. Chúc các em luôn bình an, thuận lợi trong học tập, công việc, và luôn giữ được sự hồn nhiên đáng yêu.",
+      "Anh trai Bách khoa đẹp trai xin cảm ơn các Em gái Bách khoa xinh đẹp vì sự quan tâm ấm áp. Món quà và lời chúc của các em không chỉ làm anh vui mà còn khiến anh thấy được trân trọng. Chúc các em luôn gặp điều tốt đẹp, luôn có cơ hội tỏa sáng và luôn được yêu thương đúng nghĩa.",
+      "Anh trai Bách khoa đẹp trai trân trọng từng lời chúc mà các Em gái Bách khoa xinh đẹp đã gửi tặng. Đó là động lực để anh bước tiếp với tinh thần tích cực hơn, trách nhiệm hơn. Chúc các em luôn tự tin, học tốt, làm tốt và có một tuổi trẻ rực rỡ với thật nhiều kỷ niệm đẹp.",
+      "Anh trai Bách khoa đẹp trai gửi lời cảm ơn chân thành đến các Em gái Bách khoa xinh đẹp vì món quà bất ngờ và đầy yêu thương. Mỗi chi tiết nhỏ đều cho thấy sự tinh tế và tấm lòng của các em. Chúc các em luôn hạnh phúc, luôn đủ đầy yêu thương và ngày càng tỏa sáng rạng rỡ.",
+      "Anh trai Bách khoa đẹp trai biết ơn các Em gái Bách khoa xinh đẹp vì sự chu đáo và tình cảm chân thành. Những lời chúc của các em khiến anh thấy cuộc sống nhẹ nhàng hơn và đáng yêu hơn. Chúc các em luôn khỏe mạnh, mọi việc hanh thông, ước gì được nấy và luôn được trân trọng.",
+      "Anh trai Bách khoa đẹp trai cảm ơn các Em gái Bách khoa xinh đẹp đã mang đến niềm vui và nguồn động lực lớn lao. Món quà và lời chúc là kỷ niệm đẹp để anh nhớ mãi. Chúc các em luôn học giỏi, sống vui, yêu đời, và luôn có thật nhiều cơ hội tốt trên con đường mình chọn.",
+      "Anh trai Bách khoa đẹp trai trân quý những lời chúc tốt đẹp mà các Em gái Bách khoa xinh đẹp đã gửi đến. Sự quan tâm ấy làm anh thấy ấm lòng và thêm tin vào những điều tử tế. Chúc các em luôn bình an, gặp quý nhân, và mọi hành trình đều trọn vẹn niềm vui.",
+      "Anh trai Bách khoa đẹp trai xin gửi lời cảm ơn sâu sắc và mong các Em gái Bách khoa xinh đẹp luôn đạt nhiều thành công. Chúc các em không chỉ xinh đẹp mà còn mạnh mẽ, tự do theo đuổi ước mơ, và luôn giữ được trái tim ấm áp giữa những bận rộn của cuộc sống.",
+      "Anh trai Bách khoa đẹp trai chân thành cảm ơn các Em gái Bách khoa xinh đẹp và chúc các em luôn hạnh phúc, xinh đẹp và tỏa sáng. Mong rằng niềm vui hôm nay sẽ theo các em thật lâu, và mỗi ngày đều là một ngày đáng nhớ với những điều tốt lành."
+    ];
+
+    function pickRandom(arr){
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    // Khi người nhận mở link → hiện ngẫu nhiên 1 lời
+    document.getElementById("msg").textContent = pickRandom(THANKS);
+
+    // ====== Hiệu ứng TUYẾT RƠI ======
+    (function snow(){
+      const canvas = document.getElementById("snow");
+      const ctx = canvas.getContext("2d", { alpha:true });
+
+      let W, H, dpr;
+      function resize(){
+        dpr = Math.max(1, window.devicePixelRatio || 1);
+        W = canvas.width = Math.floor(innerWidth * dpr);
+        H = canvas.height = Math.floor(innerHeight * dpr);
+        canvas.style.width = innerWidth + "px";
+        canvas.style.height = innerHeight + "px";
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      const flakes = [];
+      const N = 140;
+      const rand = (min,max) => min + Math.random()*(max-min);
+
+      for(let i=0;i<N;i++){
+        flakes.push({
+          x: rand(0,W),
+          y: rand(0,H),
+          r: rand(0.8, 2.6) * dpr,
+          vy: rand(0.35, 1.3) * dpr,
+          vx: rand(-0.25, 0.25) * dpr,
+          a: rand(0.5, 0.95)
+        });
+      }
+
+      function step(){
+        ctx.clearRect(0,0,W,H);
+        for(const f of flakes){
+          f.y += f.vy;
+          f.x += f.vx;
+
+          if (f.y > H + 10*dpr) { f.y = -10*dpr; f.x = rand(0,W); }
+          if (f.x < -10*dpr) f.x = W + 10*dpr;
+          if (f.x > W + 10*dpr) f.x = -10*dpr;
+
+          ctx.globalAlpha = f.a;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI*2);
+          ctx.fillStyle = "#fff";
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(step);
+      }
+      step();
+    })();
+
+    // ====== Hiệu ứng PHÁO HOA ======
+    (function fireworks(){
+      const canvas = document.getElementById("fireworks");
+      const ctx = canvas.getContext("2d", { alpha:true });
+
+      let W, H, dpr;
+      function resize(){
+        dpr = Math.max(1, window.devicePixelRatio || 1);
+        W = canvas.width = Math.floor(innerWidth * dpr);
+        H = canvas.height = Math.floor(innerHeight * dpr);
+        canvas.style.width = innerWidth + "px";
+        canvas.style.height = innerHeight + "px";
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      const particles = [];
+      const shells = [];
+
+      const rand = (min,max) => min + Math.random()*(max-min);
+      const pick = (arr) => arr[(Math.random()*arr.length)|0];
+
+      const COLORS = ["#ffd166","#ef476f","#06d6a0","#118ab2","#ffffff","#f4a261","#e9c46a"];
+
+      function fade(){
+        ctx.globalCompositeOperation = "source-over";
+        ctx.fillStyle = "rgba(0,0,0,0.16)";
+        ctx.fillRect(0,0,W,H);
+        ctx.globalCompositeOperation = "lighter";
+      }
+
+      function launchShell(){
+        const x = rand(0.15, 0.85) * W;
+        const y = H + 10*dpr;
+        shells.push({
+          x, y,
+          vx: rand(-0.8, 0.8) * dpr,
+          vy: rand(-9.5, -7.0) * dpr,
+          color: pick(COLORS),
+          burstAt: rand(H*0.18, H*0.45)
+        });
+      }
+
+      function burst(shell){
+        const count = Math.floor(rand(44, 76));
+        for(let i=0;i<count;i++){
+          const ang = (Math.PI*2) * (i / count) + rand(-0.08,0.08);
+          const spd = rand(1.6, 5.2) * dpr;
+          particles.push({
+            x: shell.x,
+            y: shell.y,
+            vx: Math.cos(ang)*spd,
+            vy: Math.sin(ang)*spd,
+            color: shell.color,
+            life: rand(45, 85),
+            size: rand(1.2, 2.4)*dpr
+          });
+        }
+      }
+
+      let timer = 0;
+      function step(){
+        fade();
+        timer++;
+        if (timer % 18 === 0) launchShell();
+
+        for(let i=shells.length-1;i>=0;i--){
+          const s = shells[i];
+          s.x += s.vx;
+          s.y += s.vy;
+          s.vy += 0.12 * dpr;
+
+          ctx.globalAlpha = 0.9;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, 2.2*dpr, 0, Math.PI*2);
+          ctx.fillStyle = s.color;
+          ctx.fill();
+
+          if (s.y <= s.burstAt || s.vy >= 0){
+            burst(s);
+            shells.splice(i,1);
+          }
+        }
+
+        for(let i=particles.length-1;i>=0;i--){
+          const p = particles[i];
+          p.life -= 1;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.06 * dpr;
+          p.vx *= 0.99;
+          p.vy *= 0.99;
+
+          const alpha = Math.max(0, p.life / 85);
+          ctx.globalAlpha = alpha;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
+          ctx.fillStyle = p.color;
+          ctx.fill();
+
+          if (p.life <= 0) particles.splice(i,1);
+        }
+
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(step);
+      }
+
+      // khởi tạo nền mờ một lần
+      ctx.fillStyle = "rgba(0,0,0,1)";
+      ctx.fillRect(0,0,W,H);
+      ctx.globalCompositeOperation = "lighter";
+
+      step();
+
+      // click để nổ thêm pháo (tùy chọn)
+      window.addEventListener("click", (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const x = (e.clientX - rect.left) * dpr;
+        const y = (e.clientY - rect.top) * dpr;
+        burst({ x, y, color: pick(COLORS) });
+      });
+    })();
+  </script>
+</body>
+</html>
